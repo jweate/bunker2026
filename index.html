@@ -25,11 +25,17 @@ input,textarea{font:inherit;color:inherit}
 #sceneInner svg{display:block;width:100%;height:auto}
 .cloud{animation:drift linear infinite}
 .flake{animation:snowfall linear infinite}
+.sleigh{animation:sleighfly 28s linear infinite}
+@keyframes sleighfly{from{transform:translate(-520px,190px) scale(.85)}to{transform:translate(1800px,70px) scale(.85)}}
+.sleighbob{animation:bob 1.6s ease-in-out infinite}
+.deer{animation:bob .8s ease-in-out infinite}
 @keyframes snowfall{from{transform:translate(0,-60px)}to{transform:translate(40px,760px)}}
 .signtext{width:100%;height:100%;display:flex;gap:18px;align-items:stretch;font-family:"Nunito",ui-rounded,system-ui,sans-serif;color:#fff6e3;text-shadow:0 2px 0 rgba(60,30,10,.55)}
 .signtext .l{flex:1;display:flex;flex-direction:column;justify-content:center;min-width:0}
 .signtext h1{margin:0;font-size:42px;line-height:.98;font-weight:900;letter-spacing:.5px}
 .signtext h1 span{color:#ffe066}
+.signtext .s-open{font-style:normal;font-size:14px;letter-spacing:.08em;text-transform:uppercase;vertical-align:middle;background:rgba(30,90,40,.85);color:#b8f5c2;border-radius:999px;padding:4px 10px;text-shadow:none;position:relative;top:-6px}
+.signtext .s-open.off{background:rgba(120,30,20,.85);color:#ffd1c9}
 .signtext .s-tag{font-size:17px;font-weight:800;margin:8px 0 10px;color:#fff1d6;line-height:1.25}
 .signtext .s-nm{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:21px;font-weight:900}
 .signtext .s-nm span{opacity:.45}
@@ -48,7 +54,7 @@ input,textarea{font:inherit;color:inherit}
 .star{animation:starglow 2s ease-in-out infinite;transform-box:fill-box;transform-origin:center}
 @keyframes starglow{0%,100%{filter:drop-shadow(0 0 4px #ffe066)}50%{filter:drop-shadow(0 0 16px #ffe066)}}
 @keyframes drift{from{transform:translateX(-400px)}to{transform:translateX(2000px)}}
-.sunrays{transform-origin:1320px 170px;animation:spin 40s linear infinite}
+.sunrays{transform-origin:580px 140px;animation:spin 40s linear infinite}
 @keyframes spin{to{transform:rotate(360deg)}}
 .worm{animation:wiggle 1.6s ease-in-out infinite;transform-box:fill-box;transform-origin:center}
 @keyframes wiggle{0%,100%{transform:skewX(-12deg) scaleX(.95)}50%{transform:skewX(12deg) scaleX(1.05)}}
@@ -101,7 +107,14 @@ input,textarea{font:inherit;color:inherit}
 
 /* ---------- host layout ---------- */
 #app{position:relative;z-index:3;min-height:100vh}
-.host{display:flex;flex-direction:column;min-height:100vh;padding:16px 96px 16px 22px;gap:14px}
+.host{display:flex;flex-direction:column;min-height:100vh;padding:16px 96px 92px 22px;gap:14px}
+.gearbtn{position:fixed;top:14px;right:16px;z-index:8;width:52px;height:52px;border-radius:14px;background:var(--glass);border:1px solid var(--line);font-size:26px;backdrop-filter:blur(8px)}
+.gearbtn:hover{background:var(--glass2)}
+.menu{position:fixed;top:74px;right:16px;z-index:9;display:flex;flex-direction:column;gap:8px;background:var(--glass);border:1px solid var(--line);border-radius:16px;padding:12px;min-width:240px;backdrop-filter:blur(10px)}
+.menu .btn{text-align:left}
+.mainbtn{position:fixed;right:96px;bottom:20px;z-index:8}
+.mainbtn .btn{font-size:20px;padding:14px 24px;border-radius:16px;box-shadow:0 6px 0 rgba(0,0,0,.3)}
+#gauge{top:84px}
 .bar{display:flex;align-items:center;gap:16px;background:var(--glass);border:1px solid var(--line);border-radius:var(--r);padding:10px 14px;backdrop-filter:blur(8px)}
 .brand{font-weight:900;font-size:22px;letter-spacing:.04em;display:flex;align-items:center;gap:10px}
 .brand .hz{width:30px;height:30px;border-radius:8px;background:repeating-linear-gradient(45deg,var(--hazard) 0 7px,#1c1c1c 7px 14px)}
@@ -2891,14 +2904,14 @@ function sceneSVG() {
   <clipPath id="under"><rect x="0" y="704" width="${W}" height="${H}"/></clipPath>
 </defs>
 <rect width="${W}" height="720" fill="url(#sky)"/>
-<g class="sunrays" opacity=".55">${Array.from({ length: 12 }, (_, i) => `<rect x="1314" y="40" width="12" height="60" rx="6" fill="#ffe17a" transform="rotate(${i * 30} 1320 170)"/>`).join('')}</g>
-<circle cx="1320" cy="170" r="72" fill="#ffd54a"/>
+<g class="sunrays" opacity=".55">${Array.from({ length: 12 }, (_, i) => `<rect x="574" y="10" width="12" height="60" rx="6" fill="#ffe17a" transform="rotate(${i * 30} 580 140)"/>`).join('')}</g>
+<circle cx="580" cy="140" r="64" fill="#ffd54a"/>
 <g class="cloud" style="animation-duration:70s"><g fill="#fff" opacity=".92"><ellipse cx="200" cy="170" rx="90" ry="38"/><ellipse cx="270" cy="150" rx="70" ry="45"/><ellipse cx="330" cy="176" rx="70" ry="32"/></g></g>
 <g class="cloud" style="animation-duration:95s;animation-delay:-50s"><g fill="#fff" opacity=".85"><ellipse cx="200" cy="300" rx="70" ry="28"/><ellipse cx="250" cy="284" rx="56" ry="36"/><ellipse cx="300" cy="304" rx="58" ry="26"/></g></g>
 <g class="cloud" style="animation-duration:120s;animation-delay:-20s"><g fill="#fff" opacity=".8"><ellipse cx="200" cy="420" rx="60" ry="24"/><ellipse cx="240" cy="408" rx="50" ry="30"/></g></g>
 <!-- snowy hills + pines -->
 <path d="M0 640 Q 200 540 420 620 T 860 600 T 1300 610 T 1600 580 V 720 H 0 Z" fill="#eef4fb"/>
-${[[1450, 590, .75], [1520, 600, .6], [200, 600, .5]].map(([x, y, k]) => `<g transform="translate(${x} ${y}) scale(${k})" opacity=".8"><polygon points="0,-90 40,0 -40,0" fill="#4f7f6a"/><polygon points="0,-120 30,-50 -30,-50" fill="#5c8f78"/><path d="M-18 -70 L0 -120 L18 -70 Z" fill="#fff" opacity=".8"/></g>`).join('')}
+${[[620, 640, .55], [690, 650, .42], [40, 640, .6], [1570, 640, .5]].map(([x, y, k]) => `<g transform="translate(${x} ${y}) scale(${k})" opacity=".85"><rect x="-8" y="-2" width="16" height="${Math.round((702 - y) / k)}" fill="#5b3a22"/><polygon points="0,-90 40,0 -40,0" fill="#4f7f6a"/><polygon points="0,-120 30,-50 -30,-50" fill="#5c8f78"/><path d="M-18 -70 L0 -120 L18 -70 Z" fill="#fff" opacity=".8"/></g>`).join('')}
 <!-- Christmas tree -->
 <g transform="translate(260 0)">
   <rect x="-18" y="640" width="36" height="66" rx="6" fill="#6b4226"/>
@@ -2922,10 +2935,31 @@ ${[[1450, 590, .75], [1520, 600, .6], [200, 600, .5]].map(([x, y, k]) => `<g tra
   <rect x="-20" y="506" width="40" height="8" fill="#222"/><rect x="-13" y="478" width="26" height="30" fill="#222"/><rect x="-13" y="498" width="26" height="6" fill="#e8384f"/>
   <path d="M-32 590 l -36 -26 M32 590 l 36 -26" stroke="#6b4226" stroke-width="5" stroke-linecap="round"/>
 </g>
+<!-- Santa's sleigh -->
+<g class="sleigh"><g class="sleighbob">
+  <g fill="#8a5a2e" stroke="#5a3a1c" stroke-width="2">
+    ${[0, 1].map(k => { const x = 260 + k * 120; return `<g class="deer" style="animation-delay:-${k * .2}s" transform="translate(${x} 0)">
+      <ellipse cx="0" cy="0" rx="40" ry="16"/><path d="M-30 8 l -14 26 M-18 10 l -6 28 M22 10 l 10 26 M32 6 l 18 20" stroke-width="6" stroke-linecap="round" fill="none"/>
+      <path d="M34 -8 q 14 -20 26 -24" stroke-width="10" stroke-linecap="round" fill="none"/><ellipse cx="62" cy="-34" rx="14" ry="10"/>
+      <path d="M58 -42 l -6 -22 m 3 10 l -10 -4 M66 -42 l 8 -20 m -4 10 l 10 -4" stroke="#6b4426" stroke-width="4" fill="none" stroke-linecap="round"/>
+      <circle cx="70" cy="-36" r="2.5" fill="#111" stroke="none"/><path d="M-40 -2 q -10 -6 -14 2" stroke-width="5" fill="none"/></g>`; }).join('')}
+  </g>
+  <path d="M120 -10 L 262 -4 M120 -2 L 382 -2" stroke="#d9a441" stroke-width="2.5" fill="none"/>
+  <g>
+    <path d="M-10 30 Q 60 44 140 28 Q 150 22 156 12" stroke="#ffcc33" stroke-width="5" fill="none" stroke-linecap="round"/>
+    <path d="M0 -30 Q -6 18 20 24 L 118 22 Q 132 -4 128 -16 L 70 -16 Q 60 -38 30 -40 Q 6 -40 0 -30 Z" fill="#d7263d" stroke="#ffcc33" stroke-width="4"/>
+    <rect x="16" y="-62" width="44" height="34" rx="6" fill="#2aa350"/><rect x="34" y="-62" width="8" height="34" fill="#ffd43b"/>
+    <circle cx="86" cy="-44" r="22" fill="#d7263d"/><circle cx="94" cy="-70" r="14" fill="#ffd9b3"/>
+    <path d="M80 -68 Q 94 -40 108 -66 Q 104 -54 94 -50 Q 84 -54 80 -68 Z" fill="#fff"/>
+    <path d="M80 -78 Q 94 -104 112 -92 Q 118 -88 120 -82 L 108 -80 Q 96 -86 80 -78 Z" fill="#d7263d"/><circle cx="120" cy="-82" r="5" fill="#fff"/>
+    <rect x="78" y="-82" width="32" height="7" rx="3" fill="#fff"/>
+    <path d="M100 -40 L 122 -16" stroke="#d7263d" stroke-width="8" stroke-linecap="round"/>
+  </g>
+</g></g>
 <!-- falling snow -->
 ${Array.from({ length: 60 }, (_, i) => { const x = (i * 263) % 1600, r = 2 + (i % 4), d = 7 + (i % 5) * 2.2; return `<circle class="flake" style="animation-duration:${d}s;animation-delay:-${((i * 1.7) % d).toFixed(1)}s" cx="${x}" cy="0" r="${r}" fill="#fff" opacity=".9"/>`; }).join('')}
 <!-- big wooden sign: holds the title, who's joined and the QR code -->
-<g id="bigsign">
+<g id="bigsign" transform="translate(250 0)">
   ${[690, 1210].map(x => `<rect x="${x - 9}" y="250" width="18" height="450" fill="#fff"/>` + Array.from({ length: 25 }, (_, k) => `<rect x="${x - 9}" y="${256 + k * 18}" width="18" height="8" fill="#e8384f" transform="skewY(-22)" style="transform-box:fill-box"/>`).join('')).join('')}
   <rect x="600" y="140" width="700" height="370" rx="18" fill="#6d4426"/>
   <rect x="612" y="152" width="676" height="346" rx="10" fill="url(#wood)"/>
@@ -3420,6 +3454,8 @@ function hostMain() {
     const el = ev.target.closest('[data-act]');
     if (!el) return;
     let a = el.dataset.act; const q = curQ();
+    if (a === 'menu') { ui.menu = !ui.menu; render(); return; }
+    if (ui.menu && el.closest('.menu')) ui.menu = false;
     if (a === 'hname' && ui.herdMode !== 'pick') { const card = el.closest('[data-act="hcard"]'); if (!card) return; return card.click(); }
     if (a === 'next') next();
     else if (a === 'back') back();
@@ -3482,6 +3518,7 @@ function hostMain() {
   addEventListener('keydown', ev => {
     if (ui.confirmReset) { if (ev.key === 'Escape') { ui.confirmReset = false; render(); } return; }
     if (ui.setup || /INPUT|TEXTAREA/.test(document.activeElement?.tagName || '')) return;
+    if (ev.key === 'Escape' && ui.menu) { ui.menu = false; render(); }
     if (ev.key === 'ArrowRight') next();
     if (ev.key === 'ArrowLeft') back();
   });
@@ -3500,14 +3537,22 @@ function hostMain() {
     scene.to(progress(), isFinal ? 0.3 : (H.phase === 'lobby' ? 0.84 : 0.8));
     const q = curQ(), on = online();
     renderSign(on);
+    $('#gauge').classList.toggle('hidden', H.phase === 'lobby' && !ui.setup);
     const realIdx = q ? Q.slice(0, H.qi + 1).filter(x => !isRound(x)).length : 0, realTot = Q.filter(x => !isRound(x)).length;
-    let ctrls = '';
-    if (ui.setup) ctrls = `<button class="btn go" data-act="closeSetup">Done</button>`;
-    else if (H.phase === 'lobby') ctrls = `<button class="btn" data-act="copy">Copy join link</button><button class="btn" data-act="setup">⚙ Names & questions</button><button class="btn go" data-act="next">Start the dig ▶</button>`;
-    else if (H.phase === 'question') ctrls = `<button class="btn" data-act="back">◀</button><button class="btn" data-act="board">🏆 Scores</button><button class="btn go" data-act="next">${isRound(q) ? 'Start round ▶' : 'Reveal answers ▶'}</button>`;
-    else if (H.phase === 'reveal') ctrls = `<button class="btn" data-act="back">◀</button><button class="btn" data-act="board">🏆 Scores</button><button class="btn go" data-act="next">${H.qi < Q.length - 1 ? 'Next question ▶' : 'Final scores ▶'}</button>`;
-    else if (H.phase === 'board') ctrls = `<button class="btn" data-act="back">◀</button>${H.qi < Q.length - 1 ? '<button class="btn go" data-act="next">Next question ▶</button>' : '<button class="btn" data-act="setup">⚙</button>'}`;
-    if (!ui.setup) ctrls = `<button class="btn" data-act="resetGame" title="Start the quiz over">↺ Reset</button>` + ctrls;
+    let main = '';
+    if (ui.setup) main = `<button class="btn go" data-act="closeSetup">Done</button>`;
+    else if (H.phase === 'lobby') main = `<button class="btn go" data-act="next">Begin the descent ▶</button>`;
+    else if (H.phase === 'question') main = `<button class="btn go" data-act="next">${isRound(q) ? 'Start round ▶' : 'Reveal answers ▶'}</button>`;
+    else if (H.phase === 'reveal') main = `<button class="btn go" data-act="next">${H.qi < Q.length - 1 ? 'Next question ▶' : 'Final scores ▶'}</button>`;
+    else if (H.phase === 'board' && H.qi < Q.length - 1) main = `<button class="btn go" data-act="next">Next question ▶</button>`;
+    const menuItems = ui.setup ? '' : [
+      H.phase !== 'lobby' ? `<button class="btn" data-act="back">◀ Back</button>` : '',
+      H.phase !== 'lobby' ? `<button class="btn" data-act="board">🏆 Scores</button>` : '',
+      `<button class="btn" data-act="copy">🔗 Copy join link</button>`,
+      `<button class="btn" data-act="setup">✏️ Names & questions</button>`,
+      `<button class="btn" data-act="resetGame">↺ Reset quiz</button>`
+    ].join('');
+    const roomChip = `<span class="chip ${netUp ? 'on' : ''}">${netUp ? 'Room open' : (netErr ? 'Room offline' : 'Opening room…')}</span>`;
     const prog = H.phase === 'lobby' ? `${on.size} in the room` : (q && !isRound(q) ? `Question ${realIdx} / ${realTot}` : '');
     let stage = '';
     if (ui.setup) stage = renderSetup();
@@ -3523,7 +3568,9 @@ function hostMain() {
     const focusId = document.activeElement && document.activeElement.id;
     const keep = ui.setup && $('#sQ') ? { t: $('#sTitle').value, r: $('#sRoster').value, q: $('#sQ').value } : null;
     app.innerHTML = `<div class="host">
-      <div class="bar"><div class="brand"><span class="hz"></span>${esc(H.title)}</div><div class="prog">${esc(prog)}</div><span class="chip ${netUp ? 'on' : ''}" title="Phones can only join while the room is open">${netUp ? 'Room open' : (netErr ? 'Room offline' : 'Opening room…')}</span><div class="spacer"></div>${ctrls}</div>
+      ${ui.setup ? '' : `<button class="gearbtn" data-act="menu" title="Settings">⚙</button>`}
+      ${ui.menu && !ui.setup ? `<div class="menu">${H.phase !== 'lobby' ? `<div class="sub" style="font-size:13px;padding:2px 4px 6px">${esc(prog)} · ${roomChip}</div>` : ''}${menuItems}</div>` : ''}
+      ${main ? `<div class="mainbtn">${main}</div>` : ''}
       ${netErr ? `<div class="netbad">${esc(netErr)}</div>` : ''}
       <div class="stage">${stage}</div>
 
@@ -3543,10 +3590,10 @@ function hostMain() {
     const el = scene.signEl; if (!el) return;
     let html;
     if (H.phase === 'lobby' && !ui.setup) {
-      html = `<div class="l"><h1>BUNKER <span>CHRISTMAS</span><br>QUIZ 2026</h1>
+      html = `<div class="l"><h1>BUNKER <span>CHRISTMAS</span><br>QUIZ 2026 <em class="s-open ${netUp ? '' : 'off'}">${netUp ? '● Lobby open' : (netErr ? '● Offline' : '● Opening…')}</em></h1>
         <div class="s-tag">Grab a shovel cause bunker Christmas is going down like our beloved underground structures</div>
         <div class="s-nm">${H.roster.map(n => `<span class="${on.has(n) ? 'on' : ''}">${esc(n)}</span>`).join('')}</div>
-        <div class="s-count">${on.size} of ${H.roster.length} in the bunker${netUp ? '' : ' · opening the room…'}</div></div>
+        <div class="s-count">${on.size} of ${H.roster.length} in the bunker</div></div>
         <div class="s-qr">${qrSVG(joinURL())}<b>SCAN TO JOIN</b></div>`;
     } else {
       html = `<div class="big"><h1>BUNKER <span>CHRISTMAS</span><br>QUIZ 2026</h1><div class="s-tag" style="font-size:26px;margin-top:14px">⬇ 120m to the bunker</div></div>`;
@@ -3582,7 +3629,7 @@ function hostMain() {
     let warn = '';
     if (q.type === 'perperson' && q.hadBrackets && !subj.length) warn = `<p class="warn">This question has no names in its brackets. Add the bunker partners' names in ⚙ setup.</p>`;
     return `<div class="panel">
-        <div class="kicker">${esc(typeLabel(q))}</div>
+        <div class="kicker">Question ${Q.slice(0, H.qi + 1).filter(x => !isRound(x)).length} of ${Q.filter(x => !isRound(x)).length} · ${esc(typeLabel(q))}</div>
         <div class="qtext">${esc(q.text)}</div>
         ${q.type === 'perperson' ? `<p class="sub">About: ${esc(subj.join(', '))}. ${esc(subj.join(', ') ? 'They enter the real answer about themselves.' : '')}</p>` : ''}
         ${q.type === 'meet' ? `<p class="sub">Everyone answers for each person. A point to both of you when your answers match.</p>` : ''}
@@ -3626,7 +3673,7 @@ function hostMain() {
 
   function renderReveal(q) {
     const A = H.answers[q.id] || {};
-    const head = `<div class="panel" style="padding:16px 22px"><div class="kicker">${esc(typeLabel(q))}</div><div class="qtext" style="font-size:clamp(22px,2.6vw,38px)">${esc(q.text)}</div></div>`;
+    const head = `<div class="panel" style="padding:16px 22px"><div class="kicker">Question ${Q.slice(0, H.qi + 1).filter(x => !isRound(x)).length} of ${Q.filter(x => !isRound(x)).length} · ${esc(typeLabel(q))}</div><div class="qtext" style="font-size:clamp(22px,2.6vw,38px)">${esc(q.text)}</div></div>`;
     let body = '';
     if (q.type === 'meet') {
       const m = H.marks[q.id] || {}, r = H.roster, rows = [];
