@@ -113,11 +113,13 @@ input,textarea{font:inherit;color:inherit}
 .answered .chip{font-size:20px;padding:9px 16px}
 
 /* lobby */
-.lobby{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:18px;align-items:stretch}
-.lobby h1{font-size:clamp(34px,4vw,68px);line-height:.92;margin:4px 0 10px;font-weight:900;letter-spacing:.01em;text-shadow:0 4px 0 rgba(0,0,0,.35)}
+.lobby{display:grid;grid-template-columns:minmax(0,600px) minmax(0,340px);justify-content:space-between;gap:18px;align-items:start}
+.lobby .panel{padding:18px 22px}
+.lobby .joined .chip{font-size:16px;padding:6px 12px}
+.lobby h1{font-size:clamp(30px,3.2vw,54px);line-height:.92;margin:4px 0 10px;font-weight:900;letter-spacing:.01em;text-shadow:0 4px 0 rgba(0,0,0,.35)}
 .lobby h1 span{color:var(--gold)}
 .qrbox{background:#fff;border-radius:16px;padding:14px;display:inline-block;line-height:0}
-.qrbox svg{width:min(32vh,300px);height:auto}
+.qrbox svg{width:min(26vh,220px);height:auto}
 .url{font-family:ui-monospace,Menlo,monospace;font-size:13px;color:var(--mute);word-break:break-all;margin-top:10px}
 .joined{display:flex;flex-wrap:wrap;gap:10px;margin-top:12px}
 .joined .chip{font-size:20px;padding:9px 16px}
@@ -3029,7 +3031,6 @@ ${crystal(1210, 3420, '#7fe7ff', 1.4)}${crystal(220, 3600, '#c79bff', 1.2)}${cry
     <rect x="44" y="-34" width="48" height="30" rx="12" fill="#9fe3ff" stroke="#ff7a1a" stroke-width="6"/>
     <circle cx="60" cy="-20" r="5" fill="#111"/><circle cx="78" cy="-20" r="5" fill="#111"/>
     <circle cx="62" cy="-22" r="1.8" fill="#fff"/><circle cx="80" cy="-22" r="1.8" fill="#fff"/>
-    <path d="M26 -34 V -84 Q 26 -96 14 -96 H 6" stroke="#ff7a1a" stroke-width="9" fill="none" stroke-linecap="round"/>
     <!-- Santa hat -->
     <path d="M20 -38 Q 26 -96 70 -112 Q 104 -122 126 -98 Q 110 -100 100 -86 Q 96 -60 100 -38 Z" fill="#e23b3b" stroke="#a81f26" stroke-width="3" stroke-linejoin="round"/>
     <path d="M44 -60 Q 60 -90 92 -104" stroke="#ff6b6b" stroke-width="6" fill="none" stroke-linecap="round" opacity=".6"/>
@@ -3498,7 +3499,7 @@ function hostMain() {
     return `<div class="lobby">
       <div class="panel">
         <h1>BUNKER <span>CHRISTMAS</span><br>QUIZ 2026</h1>
-        <p class="sub" style="font-size:20px">Grab a shovel cause bunker Christmas is going down like our beloved underground structures</p>
+        <p class="sub" style="font-size:18px;margin:6px 0 0">Grab a shovel cause bunker Christmas is going down like our beloved underground structures</p>
         <div class="joined">${H.roster.map(n => `<span class="chip pc ${on.has(n) ? 'on' : ''}" style="--pc:${pc(n)}" ${on.has(n) ? `data-act="release" data-name="${esc(n)}" title="Click to free up this name"` : ''}>${esc(n)}</span>`).join('')}</div>
       </div>
       <div class="panel center">
