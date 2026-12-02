@@ -2617,6 +2617,10 @@ const isRound = q => q && q.type === 'round';
 // ======================================================================
 // Network: PeerJS (real) or BroadcastChannel (?local=1 test mode)
 // ======================================================================
+const PEER_OPTS = { debug: 1, config: { iceServers: [
+  { urls: ['stun:stun.l.google.com:19302', 'stun:stun1.l.google.com:19302', 'stun:stun.cloudflare.com:3478'] },
+  { urls: ['turn:us-0.turn.peerjs.com:3478', 'turn:eu-0.turn.peerjs.com:3478'], username: 'peerjs', credential: 'peerjsp' }
+] } };
 function hostNet(id, h) {
   if (LOCAL) {
     const bc = new BroadcastChannel('bb-' + id), conns = {};
@@ -2633,7 +2637,7 @@ function hostNet(id, h) {
   }
   let tries = 0;
   const start = () => {
-    const peer = new Peer(id, { debug: 1 });
+    const peer = new Peer(id, PEER_OPTS);
     peer.on('open', () => { tries = 0; h.onOpen(); });
     peer.on('connection', conn => {
       const c = { id: conn.connectionId, send: d => { try { if (conn.open) conn.send(d); } catch (e) {} } };
@@ -2667,7 +2671,8 @@ function playerNet(hostId, h) {
   function withPeer(cb) {
     if (peer && peer.open) return cb();
     if (!peer || peer.destroyed) {
-      peer = new Peer({ debug: 1 });
+      h.onStatus('server');
+      peer = new Peer(PEER_OPTS);
       peer.on('error', err => { h.onStatus(err.type === 'peer-unavailable' ? 'nohost' : 'error'); schedule(); });
       peer.on('disconnected', () => { setTimeout(() => { try { if (!peer.destroyed) peer.reconnect(); } catch (e) {} }, 1000); });
     }
@@ -2678,9 +2683,10 @@ function playerNet(hostId, h) {
     if (conn && conn.open) return;
     h.onStatus('connecting');
     withPeer(() => {
+      h.onStatus('finding');
       if (conn) { try { conn.close(); } catch (e) {} }
       const c = conn = peer.connect(hostId, { reliable: true });
-      const to = setTimeout(() => { if (!c.open && conn === c) schedule(); }, 9000);
+      const to = setTimeout(() => { if (!c.open && conn === c) { h.onStatus('slow'); schedule(); } }, 9000);
       c.on('open', () => { clearTimeout(to); h.onStatus('open'); });
       c.on('data', d => h.onMsg(d));
       c.on('close', () => { if (conn === c) { conn = null; h.onStatus('lost'); schedule(); } });
@@ -3287,7 +3293,7 @@ function hostMain() {
     const focusId = document.activeElement && document.activeElement.id;
     const keep = ui.setup && $('#sQ') ? { t: $('#sTitle').value, r: $('#sRoster').value, q: $('#sQ').value } : null;
     app.innerHTML = `<div class="host">
-      <div class="bar"><div class="brand"><span class="hz"></span>${esc(H.title)}</div><div class="prog">${esc(prog)}</div><div class="spacer"></div>${ctrls}</div>
+      <div class="bar"><div class="brand"><span class="hz"></span>${esc(H.title)}</div><div class="prog">${esc(prog)}</div><span class="chip ${netUp ? 'on' : ''}" title="Phones can only join while the room is open">${netUp ? 'Room open' : (netErr ? 'Room offline' : 'Opening room…')}</span><div class="spacer"></div>${ctrls}</div>
       ${netErr ? `<div class="netbad">${esc(netErr)}</div>` : ''}
       <div class="stage">${stage}</div>
       ${ui.setup ? '' : `<div class="roll">${roll}</div>`}
@@ -3478,6 +3484,8 @@ function playerMain() {
   const save = () => store.set(PKEY, P);
   save();
   let S = null, status = 'connecting', err = '', lastKey = '', sending = false, joinSent = false;
+  const t0 = Date.now();
+  setInterval(() => { if (!S) render(true); }, 4000);
   const app = $('#app');
 
   const net = playerNet(JOIN, {
@@ -3543,7 +3551,12 @@ function playerMain() {
     lastKey = key;
     let body = '';
     if (!S) {
-      body = `<div class="pcard center"><div class="emoji">🕳️</div><h2>${status === 'nohost' ? "Can't find the quiz" : 'Connecting to the bunker…'}</h2><p class="sub">${status === 'nohost' ? 'Make sure the quiz is open on the TV, then rescan the code.' : 'Hang tight.'}</p></div>`;
+      const secs = Math.round((Date.now() - t0) / 1000);
+      const step = { server: 'Reaching the quiz server…', finding: 'Looking for the TV…', slow: 'The TV found you, but the connection is slow to start. Retrying…', nohost: "Can't find the TV's quiz room.", error: 'Network hiccup. Retrying…', lost: 'Connection dropped. Retrying…' }[status] || 'Connecting to the bunker…';
+      const tips = status === 'nohost'
+        ? '<p class="sub">Make sure the quiz is open on the TV laptop and showing the QR code, then rescan it. If the laptop was refreshed or reset, the code may have changed.</p>'
+        : (secs >= 12 ? `<div class="sub" style="text-align:left;line-height:1.5;margin-top:10px">Still stuck? Try:<br>• Put your phone on the same Wi-Fi as the laptop (or switch Wi-Fi off to use data)<br>• If the laptop is a work computer on a VPN, turn the VPN off<br>• Check the TV still shows the QR code, then rescan it</div>` : '<p class="sub">Hang tight.</p>');
+      body = `<div class="pcard center"><h2>${esc(step)}</h2>${tips}<p style="margin-top:14px"><button class="btn" data-act="reload">Retry</button></p></div>`;
     } else if (!S.you) {
       body = `<div class="pcard"><h2>Who are you?</h2><p class="sub">Tap your name.</p>${err ? `<p class="warn">${esc(err)}</p>` : ''}
         <div class="names">${S.roster.map(n => `<button data-name="${esc(n)}" ${S.taken.includes(n) ? 'disabled' : ''}>${esc(n)}</button>`).join('')}</div></div>`;
@@ -3593,6 +3606,7 @@ function playerMain() {
   app.addEventListener('click', ev => {
     const b = ev.target.closest('button');
     if (!b) return;
+    if (b.dataset.act === 'reload') { location.reload(); return; }
     if (b.dataset.act === 'send') { submitAnswer(); return; }
     if (b.dataset.act === 'switch') { net.send({ t: 'leave' }); P.name = null; save(); render(true); return; }
     if (S && !S.you && b.dataset.name) {
