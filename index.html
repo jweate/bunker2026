@@ -121,7 +121,12 @@ input,textarea{font:inherit;color:inherit}
 .card{background:var(--glass2);border:2px solid var(--line);border-radius:16px;padding:14px 16px}
 .card h3{margin:0 0 6px;font-size:22px}
 .card .ans{font-size:22px;font-weight:800;line-height:1.2}
-.card.herd{border-color:var(--gold);box-shadow:0 0 0 3px rgba(255,200,61,.25) inset}
+.card.herd{background:rgba(255,200,61,.16);box-shadow:0 0 0 4px rgba(255,200,61,.55)}
+.card.pcard2{border-width:3px}
+.guess.pc{border-left:5px solid var(--pc)}
+.chip.pc{color:var(--pc)}
+.chip.pc.on::before{background:var(--pc)}
+.chip.pc:not(.on){opacity:.5}
 .card.sel{border-color:var(--blue)}
 .card.clk{cursor:pointer}
 .card .names{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
@@ -2532,6 +2537,7 @@ const store = {
 };
 function hash(s) { let h = 5381; for (const ch of s) h = ((h << 5) + h + ch.codePointAt(0)) | 0; return (h >>> 0).toString(36); }
 const MAX_DEPTH_M = 120;
+const PLAYER_COLORS = ['#ff6b6b', '#4dabf7', '#ffd43b', '#69db7c', '#f783ac', '#ffa94d', '#3bc9db', '#b197fc', '#a9e34b', '#ff8787', '#63e6be', '#e599f7', '#91a7ff', '#ffc078', '#c0eb75', '#66d9e8'];
 // Password gate: only a hash of the password is stored here.
 const PW_HASH = '1suewe4';
 const pwKey = pw => hash('bunkerboys:' + String(pw || '').trim().toLowerCase());
@@ -3014,6 +3020,8 @@ function hostMain() {
   const app = $('#app');
 
   const R = n => H.roster.find(r => r.toLowerCase() === String(n || '').trim().toLowerCase());
+  const pc = n => { const i = H.roster.indexOf(n); return PLAYER_COLORS[(i < 0 ? 0 : i) % PLAYER_COLORS.length]; };
+  const nm = n => `<span style="color:${pc(n)};font-weight:900">${esc(n)}</span>`;
   const curQ = () => Q[H.qi];
   const joinURL = () => location.origin + location.pathname + '?join=' + encodeURIComponent(H.hostId) + (LOCAL ? '&local=1' : '');
   function subjectsOf(q) {
@@ -3121,7 +3129,7 @@ function hostMain() {
   function sendState(e) {
     const q = curQ(), taken = [...online()];
     const t = totals();
-    const st = { t: 'state', title: H.title, roster: H.roster, taken, you: e.name || null, phase: H.phase, depth: progress(), score: e.name ? t[e.name] : 0 };
+    const st = { t: 'state', color: e.name ? pc(e.name) : null, title: H.title, roster: H.roster, taken, you: e.name || null, phase: H.phase, depth: progress(), score: e.name ? t[e.name] : 0 };
     if (q && (H.phase === 'question' || H.phase === 'reveal' || H.phase === 'board')) {
       st.q = { id: q.id, type: q.type, text: q.text, subjects: subjectsOf(q), index: Q.slice(0, H.qi + 1).filter(x => !isRound(x)).length, total: Q.filter(x => !isRound(x)).length };
       st.open = H.phase === 'question' && !isRound(q);
@@ -3292,7 +3300,7 @@ function hostMain() {
     const subj = q && H.phase === 'question' ? subjectsOf(q) : [];
     const roll = H.roster.map(n => {
       const cls = ['chip', on.has(n) ? 'on' : '', q && H.phase === 'question' && !isRound(q) && hasAnswer(q, n) ? 'done' : '', q && q.type === 'herd' && subj.includes(n) ? 'subj' : ''].join(' ');
-      return `<span class="${cls}" ${on.has(n) ? `data-act="release" data-name="${esc(n)}" title="Click to free up this name"` : ''}>${esc(n)}</span>`;
+      return `<span class="${cls} pc" style="--pc:${pc(n)}" ${on.has(n) ? `data-act="release" data-name="${esc(n)}" title="Click to free up this name"` : ''}>${esc(n)}</span>`;
     }).join('');
     const focusId = document.activeElement && document.activeElement.id;
     const keep = ui.setup && $('#sQ') ? { t: $('#sTitle').value, r: $('#sRoster').value, q: $('#sQ').value } : null;
@@ -3300,7 +3308,7 @@ function hostMain() {
       <div class="bar"><div class="brand"><span class="hz"></span>${esc(H.title)}</div><div class="prog">${esc(prog)}</div><span class="chip ${netUp ? 'on' : ''}" title="Phones can only join while the room is open">${netUp ? 'Room open' : (netErr ? 'Room offline' : 'Opening room…')}</span><div class="spacer"></div>${ctrls}</div>
       ${netErr ? `<div class="netbad">${esc(netErr)}</div>` : ''}
       <div class="stage">${stage}</div>
-      ${ui.setup ? '' : `<div class="roll">${roll}</div>`}
+      ${ui.setup || H.phase !== 'lobby' ? '' : `<div class="roll">${roll}</div>`}
     </div>`;
     if (keep) { $('#sTitle').value = keep.t; $('#sRoster').value = keep.r; $('#sQ').value = keep.q; if (focusId && $('#' + focusId)) $('#' + focusId).focus(); }
     if (isFinal && ui.finalReady) confetti();
@@ -3313,7 +3321,7 @@ function hostMain() {
         <div class="kicker">The annual friend quiz</div>
         <h1>BUNKER BOYS<br><span>&amp; GIRLS</span> 2026</h1>
         <p class="sub">Our mole is about to dive 120m to the bunker. Every question takes him deeper.<br>Scan the code, tap your name, and get ready.</p>
-        <div class="joined">${H.roster.map(n => `<span class="chip ${on.has(n) ? 'on done' : ''}">${esc(n)}</span>`).join('')}</div>
+        <div class="joined">${H.roster.map(n => `<span class="chip pc ${on.has(n) ? 'on' : ''}" style="--pc:${pc(n)}" ${on.has(n) ? `data-act="release" data-name="${esc(n)}" title="Click to free up this name"` : ''}>${esc(n)}</span>`).join('')}</div>
       </div>
       <div class="panel center">
         <div class="kicker">Scan to join</div>
@@ -3342,14 +3350,14 @@ function hostMain() {
       </div>
       <div class="panel">
         <div style="display:flex;align-items:baseline;gap:14px"><div class="bigcount">${done.length}<span style="color:var(--dim)">/${players.length}</span></div><div class="sub">answered. Answers stay hidden until the reveal.</div></div>
-        <div class="answered">${players.map(n => `<span class="chip ${hasAnswer(q, n) ? 'done on' : (on.has(n) ? 'on' : '')}">${hasAnswer(q, n) ? '✓ ' : ''}${esc(n)}</span>`).join('')}</div>
+        <div class="answered">${players.map(n => `<span class="chip pc ${hasAnswer(q, n) ? 'done on' : (on.has(n) ? 'on' : '')}" style="--pc:${pc(n)}" ${on.has(n) ? `data-act="release" data-name="${esc(n)}" title="Click to free up this name"` : ''}>${hasAnswer(q, n) ? '✓ ' : ''}${esc(n)}</span>`).join('')}</div>
       </div>`;
   }
 
   function gainStrip(q) {
     const p = qPoints(q), ent = Object.entries(p).sort((a, b) => b[1] - a[1]);
     return `<div class="panel" style="padding:14px 18px"><div class="toolbar"><span class="kicker" style="margin-right:6px">Points this question</span>
-      <div class="gain">${ent.length ? ent.map(([n, v]) => `<span class="chip">${esc(n)} <b>+${v}</b></span>`).join('') : '<span class="sub">None yet. Click answers to award points.</span>'}</div></div></div>`;
+      <div class="gain">${ent.length ? ent.map(([n, v]) => `<span class="chip">${nm(n)} <b>+${v}</b></span>`).join('') : '<span class="sub">None yet. Click answers to award points.</span>'}</div></div></div>`;
   }
 
   function renderReveal(q) {
@@ -3362,8 +3370,8 @@ function hostMain() {
         const a = (A[r[i]] || {})[r[j]], b = (A[r[j]] || {})[r[i]];
         if (!a && !b) continue;
         const k = r[i] + '|' + r[j], v = m[k] || 0;
-        rows.push(`<div class="row"><div class="who">${esc(r[i])} ⇄ ${esc(r[j])}</div>
-          <div class="said"><small>${esc(r[i])} said</small>${esc(a || '—')}</div><div class="said"><small>${esc(r[j])} said</small>${esc(b || '—')}</div>
+        rows.push(`<div class="row"><div class="who">${nm(r[i])} ⇄ ${nm(r[j])}</div>
+          <div class="said"><small style="color:${pc(r[i])}">${esc(r[i])} said</small>${esc(a || '—')}</div><div class="said"><small style="color:${pc(r[j])}">${esc(r[j])} said</small>${esc(b || '—')}</div>
           <button class="pts ${v ? 'p1' : ''}" data-act="meet" data-k="${esc(k)}">${v ? '✓ +1 each' : 'No match'}</button></div>`);
       }
       body = `<div class="panel"><p class="sub" style="margin-top:0">Matching answers are ticked automatically. Click to change.</p><div class="list scroll">${rows.join('') || '<p class="sub">No answers.</p>'}</div></div>`;
@@ -3374,9 +3382,9 @@ function hostMain() {
         if (!key && !H.roster.some(g => g !== s && (A[g] || {})[s])) return '';
         const gs = H.roster.filter(g => g !== s && (A[g] || {})[s]).map(g => {
           const k = g + '|' + s, v = m[k] || 0;
-          return `<div class="guess"><span class="by">${esc(g)}</span><span class="g">${esc(A[g][s])}</span><button class="pts ${v ? 'p' + Math.min(v, 4) : ''}" data-act="pp" data-k="${esc(k)}" data-max="${max}">+${v}</button></div>`;
+          return `<div class="guess pc" style="--pc:${pc(g)}"><span class="by">${nm(g)}</span><span class="g">${esc(A[g][s])}</span><button class="pts ${v ? 'p' + Math.min(v, 4) : ''}" data-act="pp" data-k="${esc(k)}" data-max="${max}">+${v}</button></div>`;
         }).join('');
-        return `<div class="card"><h3>${esc(s)}</h3><div class="sub">Real answer: <span class="key">${esc(key || '(not entered)')}</span></div><div class="list" style="margin-top:10px">${gs || '<span class="sub">No guesses</span>'}</div></div>`;
+        return `<div class="card pcard2" style="border-color:${pc(s)}"><h3 style="color:${pc(s)}">${esc(s)}</h3><div class="sub">Real answer: <span class="key">${esc(key || '(not entered)')}</span></div><div class="list" style="margin-top:10px">${gs || '<span class="sub">No guesses</span>'}</div></div>`;
       }).join('');
       body = `<div class="scroll"><div class="grid" style="grid-template-columns:repeat(auto-fill,minmax(340px,1fr))">${cards}</div></div>`;
     } else if (q.type === 'herd') {
@@ -3385,8 +3393,8 @@ function hostMain() {
       const items = herdGroups(q).flatMap(g => g.items);
       const cards = items.map(i => {
         const inHerd = st.herdNames.includes(i.name), picked = st.pick === i.name;
-        return `<div class="card ${inHerd ? 'herd' : ''}">
-          <div class="sub" style="font-weight:900;color:var(--ink);font-size:18px">${esc(i.name)}</div>
+        return `<div class="card pcard2 ${inHerd ? 'herd' : ''}" style="border-color:${pc(i.name)}">
+          <div style="font-weight:900;color:${pc(i.name)};font-size:19px">${esc(i.name)}</div>
           <div class="ans" style="margin:6px 0 12px">${esc(i.raw)}</div>
           <div class="toolbar">
             <button class="btn sm ${inHerd ? 'go' : ''}" data-act="hherd" data-name="${esc(i.name)}">🐑 ${inHerd ? 'In the herd +2' : 'Herd?'}</button>
@@ -3402,13 +3410,13 @@ function hostMain() {
       const max = Math.max(1, ...Object.values(tally));
       const rows = H.roster.filter(n => tally[n] || n === key).sort((a, b) => (tally[b] || 0) - (tally[a] || 0)).map(n => `
         <div class="barrow ${n === key ? 'key' : ''} ${q.key ? '' : 'clk'}" ${q.key ? '' : `data-act="whoKey" data-name="${esc(n)}"`}><span>${n === key ? '✓ ' : ''}${esc(n)}</span><div class="b"><i style="width:${((tally[n] || 0) / max * 100).toFixed(0)}%"></i></div><span>${tally[n] || 0}</span></div>`).join('');
-      const voters = Object.entries(A).map(([n, v]) => `<span class="chip">${esc(n)} → ${esc(v)}</span>`).join('');
+      const voters = Object.entries(A).map(([n, v]) => `<span class="chip">${nm(n)} → ${esc(v)}</span>`).join('');
       body = `<div class="panel">${q.key ? '' : '<p class="sub" style="margin-top:0">Click the correct person to award points.</p>'}<div class="bars">${rows || '<p class="sub">No answers.</p>'}</div><div class="gain" style="margin-top:14px">${voters}</div></div>`;
     } else if (q.type === 'text') {
       const m = H.marks[q.id] || {};
       const rows = H.roster.filter(n => String(A[n] || '').trim()).map(n => {
         const v = m[n] || 0;
-        return `<div class="guess"><span class="by">${esc(n)}</span><span class="g" style="font-size:20px">${esc(A[n])}</span><button class="pts ${v ? 'p' + Math.min(v, 4) : ''}" data-act="txt" data-k="${esc(n)}" data-max="2">+${v}</button></div>`;
+        return `<div class="guess pc" style="--pc:${pc(n)}"><span class="by">${nm(n)}</span><span class="g" style="font-size:20px">${esc(A[n])}</span><button class="pts ${v ? 'p' + Math.min(v, 4) : ''}" data-act="txt" data-k="${esc(n)}" data-max="2">+${v}</button></div>`;
       }).join('');
       body = `<div class="panel">${q.key ? `<p class="sub" style="margin-top:0">Answer: <span class="key">${esc(q.key)}</span></p>` : ''}<div class="list scroll">${rows || '<p class="sub">No answers.</p>'}</div></div>`;
     }
@@ -3422,7 +3430,7 @@ function hostMain() {
     const final = H.qi >= Q.length - 1 && H.phase === 'board';
     let rank = 0, prev = null;
     const rows = ent.map(([n, v], i) => { if (v !== prev) rank = i + 1; prev = v;
-      return `<div class="barrow"><span><span class="rank">${rank === 1 ? '👑' : '#' + rank}</span>${esc(n)}</span><div class="b"><i style="width:${(v / max * 100).toFixed(0)}%"></i></div><span>${v}</span></div>`; }).join('');
+      return `<div class="barrow"><span><span class="rank">${rank === 1 ? '👑' : '#' + rank}</span>${nm(n)}</span><div class="b"><i style="width:${(v / max * 100).toFixed(0)}%"></i></div><span>${v}</span></div>`; }).join('');
     return `<div class="panel board ${final ? 'final' : ''}" style="${final ? 'max-width:min(780px,48vw)' : ''}">
       ${final ? `<div class="kicker">We made it to the bunker</div><h1>${(() => { const top = ent.filter(e => ent[0] && e[1] === ent[0][1]).map(e => e[0]); return top.length === 1 ? esc(top[0]) + ' wins the 2026 dig 👑' : esc(top.join(' & ')) + ' tie for the 2026 dig 👑'; })()}</h1><p class="sub">Welcome home, Bunker Boys and Girls.</p>` : `<div class="kicker">Leaderboard</div><div class="qtext" style="font-size:36px">${Math.round(progress() * MAX_DEPTH_M)}m down. Here's the dig crew.</div>`}
       <div class="bars scroll" style="margin-top:14px">${rows}</div></div>`;
@@ -3522,7 +3530,7 @@ function playerMain() {
 
   function header() {
     const p = S ? S.depth || 0 : 0;
-    return `<div class="phead"><div class="brand"><span class="hz"></span>${esc(S ? S.title : 'Bunker Boys and Girls Quiz')}</div><span class="spacer"></span>${S && S.you ? `<span class="chip on">${esc(S.you)} · ${S.score || 0} pts</span>` : ''}</div>
+    return `<div class="phead"><div class="brand"><span class="hz"></span>${esc(S ? S.title : 'Bunker Boys and Girls Quiz')}</div><span class="spacer"></span>${S && S.you ? `<span class="chip on pc" style="--pc:${esc(S.color || '#fff')};border-color:${esc(S.color || '#fff')}">${esc(S.you)} · ${S.score || 0} pts</span>` : ''}</div>
       <div class="meter">⛏️ <div class="t"><i style="width:${(p * 100).toFixed(1)}%"></i></div>${Math.round(p * MAX_DEPTH_M)}m</div>`;
   }
 
