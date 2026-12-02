@@ -2543,8 +2543,7 @@ const DEFAULT_ROSTER = ['Jake', 'Tommy', 'Noah', 'Elliot', 'Christina', 'Linds',
 const DEFAULT_Q = `round | Round 1: Individual
 meet | What place or event did you first meet each person in this room?
 perperson | What is everyone's Instagram handle?
-# Put the bunker partners' names in the brackets, e.g. perperson[Sarah,Mia]
-perperson[] | Name the siblings of the bunker partners
+perperson[Olive,Christina,Linds] | Name the siblings of the bunker partners
 
 round | Round 2: Herd Mentality — 2 pts for everyone in the herd, 1 pt from the subject
 herd[Tommy] | Tommy is hammered at 2am, what's he ordering?
@@ -3000,6 +2999,11 @@ function hostMain() {
   let H = store.get(HKEY);
   if (!H || !H.hostId) H = { hostId: 'bunkerboys-' + rand(8), title: 'Bunker Boys and Girls Quiz 2026', roster: DEFAULT_ROSTER.slice(), qtext: DEFAULT_Q, phase: 'lobby', qi: 0, answers: {}, marks: {}, herd: {}, revealed: {} };
   if (H.title === 'Bunker Boys Quiz 2026') H.title = 'Bunker Boys and Girls Quiz 2026';
+  // older saved question lists: fill in who the siblings question is about
+  if (typeof H.qtext === 'string' && H.qtext.includes('perperson[] | Name the siblings of the bunker partners')) {
+    H.qtext = H.qtext.replace("# Put the bunker partners' names in the brackets, e.g. perperson[Sarah,Mia]\n", '')
+      .replace('perperson[] | Name the siblings of the bunker partners', 'perperson[Olive,Christina,Linds] | Name the siblings of the bunker partners');
+  }
   const save = () => store.set(HKEY, H);
   save();
   let Q = parseQ(H.qtext);
