@@ -73,7 +73,7 @@ input,textarea{font:inherit;color:inherit}
 #gauge{position:fixed;right:18px;top:96px;bottom:96px;width:58px;z-index:2;display:flex;flex-direction:column;align-items:center;gap:8px;
   font-weight:800;font-size:11px;letter-spacing:.08em;color:var(--mute);text-transform:uppercase}
 #gauge .tube{flex:1;width:16px;border-radius:10px;background:rgba(0,0,0,.45);border:1px solid var(--line);position:relative;overflow:hidden}
-#gauge .fill{position:absolute;left:0;right:0;top:0;height:0;background:linear-gradient(#7fd36b,#a0703f 25%,#6b4a2b 55%,#ff8a3d 85%,#f4b400);}
+#gauge .fill{position:absolute;left:0;right:0;top:0;height:0;background:linear-gradient(#7fd36b,#6f4426 6%,#b0602f 22%,#c7a067 40%,#9a948a 58%,#4a4652 75%,#ff6a2b 92%,#f4b400);}
 #gauge .val{font-size:15px;color:var(--ink);background:var(--glass);padding:4px 7px;border-radius:9px;border:1px solid var(--line)}
 
 /* ---------- host layout ---------- */
@@ -2709,21 +2709,38 @@ function playerNet(hostId, h) {
 const TUNNEL_D = 'M800 655 C 800 760, 640 860, 640 1050 S 980 1320, 960 1620 S 560 1900, 600 2250 S 1060 2580, 1000 2950 S 560 3300, 620 3650 S 800 4000, 800 4330';
 function sceneSVG() {
   const W = 1600, H = 4900;
+  // Earth layers, top to bottom: each has its own colour, texture and rocks.
+  const LAYERS = [
+    { name: 'Topsoil',   top: 704,  base: '#6f4426', edge: '#4a2c16', pat: 'pSoil',  rocks: ['#8b6a4b', '#5a3a22', '#94775a'], rmax: 22 },
+    { name: 'Clay',      top: 1260, base: '#b0602f', edge: '#7a3d18', pat: 'pClay',  rocks: ['#c97a45', '#8e4a22', '#d38c5a'], rmax: 26 },
+    { name: 'Sand & gravel', top: 1900, base: '#c7a067', edge: '#8f6f3f', pat: 'pSand', rocks: ['#9a8a74', '#b5a58c', '#7f705d'], rmax: 20 },
+    { name: 'Limestone', top: 2560, base: '#9a948a', edge: '#6b665e', pat: 'pLime',  rocks: ['#c2bdb2', '#7d786f', '#aea89d'], rmax: 40 },
+    { name: 'Bedrock',   top: 3220, base: '#4a4652', edge: '#2c2a31', pat: 'pRock',  rocks: ['#5f5b68', '#3a3740', '#6d6977'], rmax: 52 },
+    { name: 'Magma zone', top: 3820, base: '#2b1a1a', edge: '#160c0c', pat: 'pMagma', rocks: ['#3d2424', '#4a2b26', '#221414'], rmax: 44 }
+  ];
+  const layerAt = y => LAYERS.reduce((a, l) => (y >= l.top ? l : a), LAYERS[0]);
+  const wave = (y, amp, ph) => { let d = `M0 ${y}`; for (let x = 0; x <= 1600; x += 200) d += ` Q ${x + 100} ${y + (((x / 200 + ph) % 2) ? -amp : amp)} ${x + 200} ${y}`; return d; };
   const rocks = [];
   let s = 7;
   const rnd = () => (s = (s * 9301 + 49297) % 233280) / 233280;
-  for (let i = 0; i < 70; i++) {
-    const y = 820 + rnd() * 3400, x = 40 + rnd() * 1520;
-    if (Math.abs(x - 800) < 140 && y > 4100) continue;
-    const r = 10 + rnd() * (y > 2600 ? 46 : 26);
-    const shade = y > 2600 ? ['#5d4b40', '#6a574a', '#4f3f35'] : ['#8b6a4b', '#7a5a3d', '#94775a'];
-    rocks.push(`<ellipse cx="${x.toFixed(0)}" cy="${y.toFixed(0)}" rx="${r.toFixed(0)}" ry="${(r * 0.7).toFixed(0)}" fill="${shade[i % 3]}" opacity=".85"/>`);
+  for (let i = 0; i < 90; i++) {
+    const y = 800 + rnd() * 3500, x = 40 + rnd() * 1520;
+    if (Math.abs(x - 800) < 160 && y > 4080) continue;
+    const L = layerAt(y), r = 8 + rnd() * L.rmax;
+    rocks.push(`<ellipse cx="${x.toFixed(0)}" cy="${y.toFixed(0)}" rx="${r.toFixed(0)}" ry="${(r * 0.68).toFixed(0)}" fill="${L.rocks[i % 3]}" opacity=".9"/>`);
   }
   const pebbles = [];
-  for (let i = 0; i < 160; i++) {
-    const y = 760 + rnd() * 3500, x = rnd() * 1600;
-    pebbles.push(`<circle cx="${x.toFixed(0)}" cy="${y.toFixed(0)}" r="${(2 + rnd() * 4).toFixed(1)}" fill="rgba(0,0,0,.18)"/>`);
+  for (let i = 0; i < 260; i++) {
+    const y = 1900 + rnd() * 660, x = rnd() * 1600;   // gravel bed
+    pebbles.push(`<circle cx="${x.toFixed(0)}" cy="${y.toFixed(0)}" r="${(3 + rnd() * 7).toFixed(1)}" fill="${['#8f8070', '#a89a86', '#6f6355'][i % 3]}"/>`);
   }
+  const layersSVG = LAYERS.map((L, i) => {
+    const d = wave(L.top, i ? 26 : 0, i) + ` V ${4900} H 0 Z`;
+    const m = Math.round((L.top - 704) / (4330 - 704) * MAX_DEPTH_M);
+    return `<path d="${d}" fill="${L.base}"/><path d="${d}" fill="url(#${L.pat})"/>`
+      + (i ? `<path d="${wave(L.top, 26, i)}" stroke="${L.edge}" stroke-width="12" fill="none"/>` : '')
+      + `<text x="34" y="${L.top + (i ? 70 : 400)}" font-size="30" font-weight="900" letter-spacing="4" fill="rgba(255,255,255,.55)" font-family="system-ui,sans-serif">${L.name.toUpperCase()} · ${m}m</text>`;
+  }).join('');
   const blades = [];
   for (let x = 0; x <= 1600; x += 14) {
     const h = 14 + ((x * 37) % 17);
@@ -2741,6 +2758,12 @@ function sceneSVG() {
   <pattern id="hz" width="40" height="40" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="20" height="40" fill="#f4b400"/><rect x="20" width="20" height="40" fill="#1d1d1d"/></pattern>
   <radialGradient id="lampglow"><stop offset="0" stop-color="#fff3b0" stop-opacity=".9"/><stop offset="1" stop-color="#fff3b0" stop-opacity="0"/></radialGradient>
   <radialGradient id="lavaglow"><stop offset="0" stop-color="#ff7b2e" stop-opacity=".55"/><stop offset="1" stop-color="#ff7b2e" stop-opacity="0"/></radialGradient>
+  <pattern id="pSoil" width="60" height="60" patternUnits="userSpaceOnUse"><circle cx="10" cy="14" r="3" fill="#3e2412" opacity=".5"/><circle cx="40" cy="38" r="2.5" fill="#8a5a33" opacity=".6"/><circle cx="28" cy="52" r="2" fill="#3e2412" opacity=".45"/></pattern>
+  <pattern id="pClay" width="220" height="44" patternUnits="userSpaceOnUse"><path d="M0 14 Q 55 6 110 14 T 220 14" stroke="#d98a55" stroke-width="5" fill="none" opacity=".45"/><path d="M30 34 H 120" stroke="#8e4520" stroke-width="4" opacity=".4" stroke-linecap="round"/></pattern>
+  <pattern id="pSand" width="24" height="24" patternUnits="userSpaceOnUse"><circle cx="4" cy="6" r="1.6" fill="#8f6f3f" opacity=".55"/><circle cx="16" cy="15" r="1.3" fill="#efd7a8" opacity=".7"/><circle cx="9" cy="20" r="1.2" fill="#8f6f3f" opacity=".5"/></pattern>
+  <pattern id="pLime" width="400" height="70" patternUnits="userSpaceOnUse"><rect y="0" width="400" height="22" fill="#b3ada2" opacity=".55"/><rect y="40" width="400" height="8" fill="#7d786f" opacity=".5"/></pattern>
+  <pattern id="pRock" width="180" height="140" patternUnits="userSpaceOnUse"><path d="M20 20 l 30 26 l -10 30 l 40 22 M120 60 l 24 18 l -8 34" stroke="#26232b" stroke-width="5" fill="none" stroke-linecap="round" opacity=".8"/><circle cx="150" cy="20" r="3" fill="#8f8a9c" opacity=".5"/></pattern>
+  <pattern id="pMagma" width="160" height="120" patternUnits="userSpaceOnUse"><path d="M10 30 l 26 10 l 10 26 l 30 6" stroke="#ff6a2b" stroke-width="3" fill="none" opacity=".35" stroke-linecap="round"/><circle cx="120" cy="80" r="3" fill="#ff9a3d" opacity=".5"/></pattern>
   <clipPath id="under"><rect x="0" y="704" width="${W}" height="${H}"/></clipPath>
 </defs>
 <rect width="${W}" height="720" fill="url(#sky)"/>
@@ -2758,10 +2781,7 @@ function sceneSVG() {
 <g transform="translate(1180 560)"><rect x="-6" y="40" width="12" height="110" fill="#6d4426"/><rect x="-150" y="0" width="300" height="64" rx="8" fill="#c98f52" stroke="#6d4426" stroke-width="6"/>
   <text x="0" y="42" text-anchor="middle" font-size="28" font-weight="900" fill="#3b2212" font-family="system-ui,sans-serif">BUNKER ↓ 120m</text></g>
 <!-- underground -->
-<rect x="0" y="704" width="${W}" height="${H - 704}" fill="url(#soil)"/>
-<path d="M0 1500 Q 400 1460 800 1510 T 1600 1490" stroke="rgba(0,0,0,.18)" stroke-width="10" fill="none"/>
-<path d="M0 2500 Q 400 2560 800 2500 T 1600 2530" stroke="rgba(0,0,0,.22)" stroke-width="14" fill="none"/>
-<path d="M0 3450 Q 400 3400 800 3460 T 1600 3430" stroke="rgba(0,0,0,.25)" stroke-width="16" fill="none"/>
+${layersSVG}
 ${pebbles.join('')}${rocks.join('')}
 <!-- roots -->
 <g stroke="#a0703f" stroke-width="10" fill="none" stroke-linecap="round" opacity=".9">
@@ -2786,9 +2806,10 @@ ${worm(1180, 960, 1)}${worm(260, 1720, 0.9)}${worm(1240, 2350, 0.8)}
   <path d="M-10 -6 q -40 -40 -90 -14 q 30 30 90 24"/><circle cx="-62" cy="-20" r="6" fill="#e8dcc6" stroke="none"/>
   <path d="M120 24 l -20 70 M180 24 l 20 70"/></g>
 <!-- crystals + lava -->
-${crystal(1210, 3330, '#7fe7ff', 1.4)}${crystal(220, 3560, '#c79bff', 1.2)}${crystal(1300, 3900, '#7fffbf', 1.1)}${crystal(300, 4120, '#7fe7ff', 1)}
-<circle cx="1180" cy="3080" r="220" fill="url(#lavaglow)"/>
-<path class="lava" d="M1040 3010 l 60 40 l -20 50 l 70 30 l -10 60 l 90 20" stroke="#ff8a3d" stroke-width="10" fill="none" stroke-linecap="round"/>
+${crystal(1210, 3420, '#7fe7ff', 1.4)}${crystal(220, 3600, '#c79bff', 1.2)}${crystal(1300, 3900, '#7fffbf', 1.1)}${crystal(300, 4120, '#7fe7ff', 1)}
+<circle cx="1260" cy="4000" r="230" fill="url(#lavaglow)"/>
+<path class="lava" d="M1110 3930 l 60 40 l -20 50 l 70 30 l -10 60 l 90 20" stroke="#ff8a3d" stroke-width="10" fill="none" stroke-linecap="round"/>
+<circle cx="560" cy="4010" r="100" fill="#ff5a1f" opacity=".85" class="lava"/><circle cx="560" cy="4010" r="64" fill="#ffb347" opacity=".8" class="lava"/>
 <circle cx="420" cy="3950" r="200" fill="url(#lavaglow)"/>
 <path class="lava" d="M300 3920 l 70 -10 l 30 40 l 80 -20 l 40 50" stroke="#ff8a3d" stroke-width="9" fill="none" stroke-linecap="round"/>
 <!-- tunnel (revealed as the mole digs) -->
@@ -3520,7 +3541,7 @@ function playerMain() {
   });
 
   function setDepth(p) {
-    const stops = [[0, [95, 182, 240]], [0.12, [138, 90, 51]], [0.4, [90, 59, 34]], [0.65, [74, 58, 49]], [0.88, [47, 37, 34]], [1, [58, 64, 72]]];
+    const stops = [[0, [95, 182, 240]], [0.06, [111, 68, 38]], [0.2, [176, 96, 47]], [0.38, [199, 160, 103]], [0.55, [154, 148, 138]], [0.72, [74, 70, 82]], [0.88, [80, 30, 22]], [1, [58, 64, 72]]];
     let a = stops[0], b = stops[stops.length - 1];
     for (let i = 0; i < stops.length - 1; i++) if (p >= stops[i][0] && p <= stops[i + 1][0]) { a = stops[i]; b = stops[i + 1]; break; }
     const k = (p - a[0]) / ((b[0] - a[0]) || 1);
