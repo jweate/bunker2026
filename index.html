@@ -235,6 +235,11 @@ input,textarea{font:inherit;color:inherit}
 .mgmsg .who{display:block;margin:5px 0 0 12px;font-size:13px;font-weight:900;color:var(--c);min-height:16px}
 .mgmsg .gain{margin:6px 0 0 10px}
 .host .mg{grid-template-columns:200px 1fr;column-gap:70px}
+.mgrev{display:grid;grid-template-columns:200px 1fr;column-gap:40px;align-items:center;padding:7px 0;border-bottom:1px solid var(--line)}
+.mgrev:last-child{border-bottom:0}
+.mgrev .mgname{font-size:20px;padding:8px 10px;text-align:center}
+.mgrev .gain{margin-top:4px}
+.mgrev .gain .chip{font-size:13px;padding:3px 9px}
 .host .mgname{font-size:22px;padding:12px 10px;cursor:default}
 .host .mgmsg{cursor:default}
 .mpick{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin:8px 0 4px 44px}
@@ -3661,6 +3666,14 @@ function hostMain() {
       extra[i] = `<div class="gain">${right.length ? right.map(n => `<span class="chip">${nm(n)} ✓</span>`).join('') : '<span class="sub" style="font-size:14px">Nobody got this one</span>'}</div>`;
     });
     const items = q.order.map(i => ({ i, text: q.items[i].text, tag: q.items[i].tag }));
+    if (reveal) {
+      // reveal: each name gets its own row with its message lined up beside it
+      const cols = matchColors(q);
+      const rows = q.names.map((n, k) => q.items.map((it, i) => ({ it, i })).filter(x => x.it.name === n).map(({ it, i }) => `
+        <div class="mgrev"><div class="mgname" style="--c:${cols[k]}">${esc(n)}</div>
+          <div class="mgmsg set" style="--c:${cols[k]}"><div class="imsg" style="font-size:17px">${esc(it.text)}${it.tag ? `<span class="tb">${esc(it.tag)}</span>` : ''}</div>${extra[i] || ''}</div></div>`).join('')).join('');
+      return `<div class="panel" style="--bubblebg:#20160f"><div class="scroll" style="max-height:calc(100vh - 290px);padding-top:12px">${rows}</div></div>`;
+    }
     return `<div class="panel" style="--bubblebg:#20160f"><div class="scroll" style="max-height:calc(100vh - ${reveal ? 290 : 330}px)">
       ${matchGameHTML({ names: q.names, colors: matchColors(q), items, assigned, extra, bubbleSize: 19 })}</div></div>`;
   }
