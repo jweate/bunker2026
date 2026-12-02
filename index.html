@@ -3497,9 +3497,8 @@ function hostMain() {
     const url = joinURL();
     return `<div class="lobby">
       <div class="panel">
-        <div class="kicker">🎄 The Bunker Boys &amp; Girls annual quiz</div>
         <h1>BUNKER <span>CHRISTMAS</span><br>QUIZ 2026</h1>
-        <p class="sub">Our mole is about to dive 120m to the bunker. Every question takes him deeper.<br>Scan the code, tap your name, and get ready.</p>
+        <p class="sub" style="font-size:20px">Grab a shovel cause bunker Christmas is going down like our beloved underground structures</p>
         <div class="joined">${H.roster.map(n => `<span class="chip pc ${on.has(n) ? 'on' : ''}" style="--pc:${pc(n)}" ${on.has(n) ? `data-act="release" data-name="${esc(n)}" title="Click to free up this name"` : ''}>${esc(n)}</span>`).join('')}</div>
       </div>
       <div class="panel center">
