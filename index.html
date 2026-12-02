@@ -2763,7 +2763,9 @@ addEventListener('resize', () => drawMatchLines());
 // ======================================================================
 // Network: PeerJS (real) or BroadcastChannel (?local=1 test mode)
 // ======================================================================
-const PEER_OPTS = { debug: 1, config: { iceServers: [
+// ?ps=host:port points at a different signalling server (used for local testing)
+const PS = params.get('ps');
+const PEER_OPTS = { debug: 1, ...(PS ? { host: PS.split(':')[0], port: +PS.split(':')[1], path: '/', secure: false } : {}), config: { iceServers: [
   { urls: ['stun:stun.l.google.com:19302', 'stun:stun1.l.google.com:19302', 'stun:stun.cloudflare.com:3478'] },
   { urls: ['turn:us-0.turn.peerjs.com:3478', 'turn:eu-0.turn.peerjs.com:3478'], username: 'peerjs', credential: 'peerjsp' }
 ] } };
@@ -3264,7 +3266,7 @@ function hostMain() {
   const bubble = (it, n, showTag) => `<div class="msgrow"><div class="msgnum">${n}</div><div>${it.sender || ''}<div class="imsg">${esc(it.text)}${it.tag ? `<span class="tb ${showTag ? '' : 'hide'}">${esc(it.tag)}</span>` : ''}</div></div></div>`;
   const nm = n => `<span style="color:${pc(n)};font-weight:900">${esc(n)}</span>`;
   const curQ = () => Q[H.qi];
-  const joinURL = () => location.origin + location.pathname + '?join=' + encodeURIComponent(H.hostId) + (LOCAL ? '&local=1' : '');
+  const joinURL = () => location.origin + location.pathname + '?join=' + encodeURIComponent(H.hostId) + (LOCAL ? '&local=1' : '') + (PS ? '&ps=' + encodeURIComponent(PS) : '');
   function subjectsOf(q) {
     const list = q.subjects.map(R).filter(Boolean);
     if (q.type === 'perperson' && !q.hadBrackets) return H.roster.slice();
@@ -3822,6 +3824,7 @@ function playerMain() {
   const save = () => store.set(PKEY, P);
   save();
   let S = null, status = 'connecting', err = '', lastKey = '', sending = false, joinSent = false;
+  let mActive = null;   // matching game: the name or message tapped first {kind, el}
   const t0 = Date.now();
   setInterval(() => { if (!S) render(true); }, 4000);
   const app = $('#app');
@@ -3950,7 +3953,6 @@ function playerMain() {
       <form id="af" onsubmit="return false">${fields}<button class="send" type="button" data-act="send">${S.mine != null ? 'Update answer' : 'Lock it in'}</button></form><div id="sline" class="status"></div></div>`;
   }
 
-  let mActive = null;   // {kind:'name'|'msg', el}
   function matchTap(kind, el) {
     const colors = S.q_colors || [], names = S.q_names || [];
     const setMsg = (m, name) => {
