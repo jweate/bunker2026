@@ -1,4 +1,4 @@
-# Bunker Boys and Girls Quiz 2026
+# Bunker Christmas Quiz 2026
 
 A live party quiz. The laptop on the TV hosts the game, and everyone joins on their phone by scanning the QR code.
 
